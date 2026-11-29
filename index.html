@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sung Won Lee, trading systems developer</title>
+  <meta name="description" content="C++ developer at a Korean brokerage. I build trading clients at work and my own trading systems outside it: a brokerage API bridge in Rust, a validated crypto trading platform, and market data recorders.">
+  <meta property="og:title" content="Sung Won Lee, trading systems developer">
+  <meta property="og:description" content="C++ developer at a Korean brokerage who builds his own trading systems: brokerage API bridge, backtesting and live execution, market data recording.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://davdleet.com/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="name" href="/">Sung Won Lee</a>
+  <nav aria-label="Main">
+    <a href="#projects">Projects</a>
+    <a href="#work">Work</a>
+    <a href="cv.html">CV</a>
+    <a href="https://github.com/davdleet">GitHub</a>
+    <a href="https://www.linkedin.com/in/david-lee-831174220/">LinkedIn</a>
+  </nav>
+</header>
+
+<main>
+
+  <div class="wrap hero">
+    <h1>I write a brokerage's trading client by day and my own trading systems after hours.</h1>
+    <p class="lede">I'm a C++ developer at NH Investment &amp; Securities in Seoul. Outside work I build the parts of a trading stack myself: the bridge to the broker, the checks an order must pass, the backtests, and the data recording underneath.</p>
+
+    <figure>
+      <ol class="flow" aria-label="Order path in the Korean equities bot">
+        <li><strong>Strategy</strong>Decides to buy or sell</li>
+        <li class="gate"><strong>Compliance gate</strong>Monthly trade count and turnover limits</li>
+        <li class="gate"><strong>Risk gate</strong>Drawdown kill switch, position size</li>
+        <li><strong>Rust bridge</strong>HTTP and WebSocket in front of the broker's DLL</li>
+        <li class="out"><strong>Broker</strong>Order sent</li>
+      </ol>
+      <figcaption>The order path in my Korean equities bot. No order reaches the broker without passing both gates, and the gates rebuild their state from the trade log after a restart.</figcaption>
+    </figure>
+  </div>
+
+  <section class="wrap" id="projects">
+    <h2>Projects</h2>
+    <p class="section-note">These run on my own accounts with my own money, so most of the source is private. I'm glad to walk through any of it on a call.</p>
+
+    <article class="project">
+      <div>
+        <h3>Brokerage API bridge and equities bot</h3>
+        <p class="what">An automated trading system for KOSPI and KOSDAQ stocks, built on a Korean brokerage's Open API. The API ships as a 32-bit Windows DLL that talks through window messages, so the first job was making it usable from modern code.</p>
+        <dl class="meta">
+          <dt>Built with</dt><dd>Rust, Python, SQLite</dd>
+          <dt>Tests</dt><dd>60 automated (37 Python, 23 Rust)</dd>
+          <dt>Source</dt><dd>Private</dd>
+        </dl>
+      </div>
+      <div class="side">
+        <ul class="facts">
+          <li>A Rust service compiled for 32-bit Windows loads the vendor DLL, runs its message pump on a dedicated thread, and exposes HTTP and WebSocket endpoints. Strategy code can then run on any machine.</li>
+          <li>A Python client with typed serializers for the API's fixed-width transaction records.</li>
+          <li>A pre-trade gate that enforces hard monthly limits on trade count and turnover, and never opens a position without budget left to close it.</li>
+          <li>Every trade is logged to SQLite. On restart the limits are rebuilt from the log, not from memory.</li>
+          <li>Strategy rules are written down before each test, and the result is recorded whether it passes or fails.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="project">
+      <div class="wide">
+        <ol class="flow small" aria-label="Path from idea to live trading">
+          <li><strong>Backtest</strong>Two years of candles</li>
+          <li class="gate"><strong>Sensitivity</strong>No cliff edges in parameters</li>
+          <li class="gate"><strong>Walk-forward</strong>Profitable out of sample</li>
+          <li class="gate"><strong>Stress</strong>3x slippage and fees</li>
+          <li class="gate"><strong>Monte Carlo</strong>10,000 simulations</li>
+          <li class="out"><strong>Live</strong>Own engine per strategy</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Crypto futures trading platform</h3>
+        <p class="what">A platform for finding, validating, and running strategies on Binance spot and USDT-margined futures. A strategy goes live only after it survives four validation gates. Six strategies run live on a Linux server with small capital.</p>
+        <dl class="meta">
+          <dt>Built with</dt><dd>Python (asyncio, FastAPI, numpy, numba), PostgreSQL with TimescaleDB, Redis, Celery, Next.js</dd>
+          <dt>Size</dt><dd>330+ commits</dd>
+          <dt>Source</dt><dd>Private</dd>
+        </dl>
+      </div>
+      <div class="side">
+        <ul class="facts">
+          <li>Async execution engine with one process per strategy, deployed with systemd behind nginx.</li>
+          <li>A dashboard for bot control, backtest results, and live positions.</li>
+          <li>A written log of more than 70 production bugs and the patterns that caused them, read before any change to live code.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="project">
+      <div>
+        <h3>Market data recorder</h3>
+        <p class="what">A recorder that runs around the clock and captures trades, order books, funding, and liquidations from Upbit and Binance, plus the USD/KRW rate. It uses public feeds only.</p>
+        <dl class="meta">
+          <dt>Built with</dt><dd>Python, WebSocket</dd>
+          <dt>Source</dt><dd>Private</dd>
+        </dl>
+      </div>
+      <div class="side">
+        <ul class="facts">
+          <li>One thread per stream, with reconnects and an hourly health line in the log.</li>
+          <li>Every record is stamped with the local receive time next to the exchange's own timestamp.</li>
+          <li>Append-only files per day, and a lock file that makes a second launch exit at once, so the scheduler can restart it freely.</li>
+          <li>Computes the Korea premium every 10 seconds from both exchanges and the FX rate, and skips pairs whose inputs are stale.</li>
+          <li>A separate backfill tool for historical gaps.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="project">
+      <div>
+        <h3>Insider activity alerts</h3>
+        <p class="what">A service that watches public filings and large-holder activity across markets and sends a Telegram message when something notable shows up.</p>
+        <dl class="meta">
+          <dt>Built with</dt><dd>Python, pytest, systemd</dd>
+          <dt>Source</dt><dd>Private</dd>
+        </dl>
+      </div>
+      <div class="side">
+        <ol class="flow small" aria-label="Alert pipeline">
+          <li><strong>Collectors</strong>SEC EDGAR, DART, KRX, politician trades</li>
+          <li><strong>Store</strong>Deduplicated filings</li>
+          <li class="gate"><strong>Analysis</strong>Clusters of insider buying</li>
+          <li class="out"><strong>Telegram</strong>Alert sent</li>
+        </ol>
+      </div>
+    </article>
+
+    <div class="pair">
+      <article class="project">
+        <h3>Trading journal <span lang="ko">(매매일지)</span></h3>
+        <p class="what">A self-hosted journal for trades in Korean stocks, US stocks, and crypto. It shows live unrealized profit on open positions, an equity curve, and statistics such as win rate and average R-multiple. It installs on a phone as a web app.</p>
+        <dl class="meta">
+          <dt>Built with</dt><dd>Next.js, TypeScript, SQLite, Playwright</dd>
+          <dt>Source</dt><dd>Private</dd>
+        </dl>
+      </article>
+      <article class="project">
+        <h3>Algorithm practice</h3>
+        <p class="what">About 200 solved problems from Baekjoon Online Judge and other sites, kept in one repository over several years.</p>
+        <dl class="meta">
+          <dt>Size</dt><dd>320+ commits</dd>
+          <dt>Source</dt><dd><a href="https://github.com/davdleet/algorithms-practice">github.com/davdleet/algorithms-practice</a></dd>
+        </dl>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap" id="work">
+    <h2>Work</h2>
+    <p class="section-note">The full history is on my <a href="cv.html">CV</a>.</p>
+
+    <div class="job">
+      <div class="when">Aug 2023 to now</div>
+      <div>
+        <h3>NH Investment &amp; Securities, software developer</h3>
+        <p>I develop and maintain the firm's Windows trading client in C++ and MFC: order entry, balance, and execution screens for domestic and overseas markets.</p>
+        <ul>
+          <li><strong>Mock trading service, 2026.</strong> As main developer I designed and built the service end to end: architecture, login, server endpoints, and the client. I also procured the servers, set up firewall rules, and coordinated the infrastructure, server, and security teams and the external ledger provider.</li>
+          <li><strong>CI and automated testing, 2026.</strong> I introduced automated builds, static analysis, and unit tests to the legacy MFC codebase with Jenkins, cppcheck, and Google Test.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="job">
+      <div class="when">Earlier</div>
+      <div>
+        <h3>Internships at LG CNS and Welt</h3>
+        <p>Server-side rendering and back-end work in Java and Spring at LG CNS. End-to-end test automation and CI pipelines on Docker and Kubernetes at Welt.</p>
+      </div>
+    </div>
+
+    <div class="job">
+      <div class="when">Education</div>
+      <div>
+        <h3>Yonsei University, B.S. in Computer Science</h3>
+        <p>Graduated August 2023. I speak Korean, English, and Indonesian fluently.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="contact">
+    <div class="wrap">
+      <h2>Get in touch</h2>
+      <p>I'm interested in system trading and low-latency development roles. Email is the fastest way to reach me.</p>
+      <div class="links">
+        <a class="primary" href="mailto:davdleet1@gmail.com">Email davdleet1@gmail.com</a>
+        <a href="cv.html">Read my CV</a>
+        <a href="https://github.com/davdleet">GitHub</a>
+        <a href="https://www.linkedin.com/in/david-lee-831174220/">LinkedIn</a>
+      </div>
+    </div>
+  </div>
+  <p class="wrap foot">Sung Won Lee, Seoul</p>
+</footer>
+
+</body>
+</html>
